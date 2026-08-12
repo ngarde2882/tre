@@ -1,0 +1,45 @@
+name: Scrape and tag articles
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"   # every 6 hours — adjust to taste
+  workflow_dispatch: {}      # lets you trigger it manually from the Actions tab too
+
+permissions:
+  contents: write   # required so the workflow can commit state.txt back to the repo
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"   # caches pip downloads based on requirements.txt hash
+
+      # Caches the Hugging Face model weights specifically, so DeBERTa isn't
+      # re-downloaded (~870MB) on every scheduled run. Cache key includes the
+      # model name so a future model swap automatically busts the cache.
+      - name: Cache Hugging Face model
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-model-deberta-v3-large-zeroshot-v2.0
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run pipeline
+        env:
+          AIRTABLE_API_KEY: ${{ secrets.AIRTABLE_API_KEY }}
+        run: python bas.py
+
+      - name: Commit updated state.txt
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add state.txt
+          git diff --staged --quiet || git commit -m "Update last-run timestamp"
+          git push

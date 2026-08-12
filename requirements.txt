@@ -1,0 +1,17 @@
+# Installs the CPU-only PyTorch build (much smaller/faster than the default
+# CUDA-bundled wheel) — GitHub Actions runners have no GPU, so this avoids
+# downloading GPU support that would never be used.
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+requests
+feedparser
+trafilatura
+beautifulsoup4        # imported as bs4
+readability-lxml       # imported as readability — NOT the unrelated "readability" package on PyPI
+transformers
+torch                   # not imported directly, but required by transformers' pipeline() at runtime
+curl_cffi
+pyairtable
+
+# Not listed (standard library, no install needed):
+# xml.etree.ElementTree, collections, datetime, email.utils, urllib.parse, os, json, zoneinfo
