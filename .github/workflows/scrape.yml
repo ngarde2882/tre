@@ -34,7 +34,7 @@ jobs:
       - name: Run pipeline
         env:
           AIRTABLE_API_KEY: ${{ secrets.AIRTABLE_API_KEY }}
-        run: python bas.py
+        run: python tre.py
 
       - name: Commit updated state.txt
         run: |
